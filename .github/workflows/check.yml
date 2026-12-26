@@ -1,0 +1,85 @@
+name: Check
+# Looks for new versions of Discord, tests WaveyCord against them, and keeps what it finds
+# here. A version that something newly breaks on gets an issue, closed once it works.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+    # Older versions, too.
+    - cron: "53 4 * * *"
+  workflow_dispatch:
+
+concurrency: check
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: WaveyCord/WaveyCord
+          path: waveycord
+
+      - name: Note the commit of WaveyCord
+        run: echo "WAVEYCORD_COMMIT=$(git -C waveycord rev-parse HEAD)" >>"$GITHUB_ENV"
+
+      - name: Look for new versions
+        id: look
+        env:
+          RETEST: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '53 4 * * *' }}
+        run: ./check.sh look .
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.look.outputs.tests != '[]'
+
+      - name: Build WaveyCord
+        if: steps.look.outputs.tests != '[]'
+        working-directory: waveycord
+        run: |
+          command -v brotli || sudo apt-get install -y brotli
+          cargo build --release --locked
+
+      - name: Test
+        if: steps.look.outputs.tests != '[]'
+        env:
+          TESTS: ${{ steps.look.outputs.tests }}
+        run: |
+          jq -r '.[] | [.platform, .version] | @tsv' <<<"$TESTS" |
+            while IFS=$'\t' read -r platform version; do
+              known=$platform/$version.md
+              before=new
+              [[ -f $known ]] && before=$(sed -n '3p' "$known")
+              ./check.sh test . "$platform" "$version" waveycord/target/release/waveycord-mod \
+                </dev/null
+              cat "$known" >>"$GITHUB_STEP_SUMMARY"
+              now=$(sed -n '3p' "$known")
+              title="Discord $version on $platform breaks WaveyCord"
+              if [[ $now == Broken && $before != Broken ]]; then
+                sed '1,4d' "$known" | grep -v '| yes |' >"$RUNNER_TEMP/issue.md"
+                gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+              elif [[ $now == Works && $before == Broken ]]; then
+                gh issue list --state open --json number,title |
+                  jq -r --arg title "$title" '.[] | select(.title == $title) | .number' |
+                  while read -r number; do
+                    gh issue close "$number" --comment "It works with WaveyCord/WaveyCord@$WAVEYCORD_COMMIT." </dev/null
+                  done
+              fi
+            done
+
+      - name: Keep the record
+        if: always() && steps.look.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md ./*-*/
+          git diff --cached --quiet && exit 0
+          git commit -qm "chore: note Discord's newest versions"
+          git push
