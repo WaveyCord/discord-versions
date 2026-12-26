@@ -7,7 +7,7 @@ when something breaks. Nothing of Discord itself is kept here.
 
 | Platform | Newest version | WaveyCord |
 | --- | --- | --- |
-| linux-x64 | 2.0.102228 | not tested yet |
+| linux-x64 | 2.0.102228 | [Works](linux-x64/2.0.102228.md) |
 | osx-x64 | 2.0.102228 | not supported on this platform yet |
 | osx-arm64 | 2.0.102228 | not supported on this platform yet |
 | win-x64 | 2.0.102228 | not supported on this platform yet |
@@ -17,3 +17,4 @@ Older versions, tested again every day that WaveyCord changed:
 
 - linux-x64 2.0.102220: [Works](linux-x64/2.0.102220.md)
 - linux-x64 2.0.102227: [Works](linux-x64/2.0.102227.md)
+- linux-x64 2.0.102228: [Works](linux-x64/2.0.102228.md)
