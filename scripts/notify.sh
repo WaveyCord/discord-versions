@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tells a Discord channel how a run went, in one message.
 #
-#   notify.sh message <record> <results>   prints the message
-#   notify.sh send <record> <results>      sends it to the webhook in `DISCORD_WEBHOOK`
+#   scripts/notify.sh message <record> <results>   prints the message
+#   scripts/notify.sh send <record> <results>      sends it to the webhook in `DISCORD_WEBHOOK`
 #
 # The results have a line for each tested version: platform, version, and how it was before
 # and is now ("new", "Works" or "Broken"), with tabs in between.
@@ -18,7 +18,7 @@ tested() {
   while IFS=$'\t' read -r platform version before now; do
     jq -c --arg platform "$platform" --arg before "$before" --arg now "$now" \
       '. + {folder: $platform, before: $before, now: $now}' \
-      "$record/${platform%-*}/${platform#*-}/$version/broken-plugins.json"
+      "$record/$platform/$version/broken-plugins.json"
   done <"$results" | jq -sc 'sort_by(.version | split(".") | map(tonumber)) | reverse'
 }
 
@@ -27,7 +27,7 @@ others() {
   local record=$1 latest platform
   for latest in "$record"/*/latest.json; do
     platform=$(basename "$(dirname "$latest")")
-    compgen -G "$record/$platform/[0-9]*.md" >/dev/null && continue
+    compgen -G "$record/$platform/[0-9]*" >/dev/null && continue
     echo "$platform $(jq -r .version "$latest")"
   done
 }
@@ -88,8 +88,8 @@ message() {
                   | map((map(.[0] | split("-")[0] | {osx: "macOS", win: "Windows"}[.] // .) | unique | join(", "))
                     + " (\(.[0][1]))") | join(", ")))] end)
             + [line, {type: 1, components: (
-                [link("Report"; "\($pages)/blob/main/\($newest.folder)/\($newest.version).md"),
-                 link("broken-plugins.json"; "\($lists)/\($newest.platform)/\($newest.arch)/\($newest.version)/broken-plugins.json")]
+                [link("Report"; "\($pages)/tree/main/\($newest.folder)/\($newest.version)"),
+                 link("broken-plugins.json"; "\($lists)/\($newest.folder)/\($newest.version)/broken-plugins.json")]
                 + (if $run == "" then [] else [link("Run"; "\($pages)/actions/runs/\($run)")] end)
                 + (if $commit == "" then [] else [link("WaveyCord \($commit[:7])"; "https://github.com/WaveyCord/WaveyCord/commit/\($commit)")] end))}]
           )

@@ -42,7 +42,7 @@ jobs:
         id: look
         env:
           RETEST: ${{ github.event_name == 'workflow_dispatch' || github.event.schedule == '53 4 * * *' }}
-        run: ./check.sh look .
+        run: ./scripts/check.sh look .
 
       - uses: dtolnay/rust-toolchain@stable
         if: steps.look.outputs.tests != '[]'
@@ -61,10 +61,10 @@ jobs:
         run: |
           jq -r '.[] | [.platform, .version] | @tsv' <<<"$TESTS" |
             while IFS=$'\t' read -r platform version; do
-              known=$platform/$version.md
+              known=$platform/$version/README.md
               before=new
               [[ -f $known ]] && before=$(sed -n '3p' "$known")
-              ./check.sh test . "$platform" "$version" waveycord/target/release/waveycord-mod \
+              ./scripts/check.sh test . "$platform" "$version" waveycord/target/release/waveycord-mod \
                 </dev/null
               cat "$known" >>"$GITHUB_STEP_SUMMARY"
               now=$(sed -n '3p' "$known")
@@ -85,14 +85,14 @@ jobs:
 
       - name: Publish what is reported
         if: always() && steps.look.outcome == 'success'
-        run: ./check.sh publish .
+        run: ./scripts/check.sh publish .
 
       - name: Keep the record
         if: always() && steps.look.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md ./*-*/ ./*/*/*/broken-plugins.json
+          git add README.md ./*-*/
           git diff --cached --quiet && exit 0
           git commit -qm "chore: note Discord's newest versions"
           git push
@@ -105,4 +105,4 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
         run: |
           touch "$RUNNER_TEMP/results"
-          ./notify.sh send . "$RUNNER_TEMP/results"
+          ./scripts/notify.sh send . "$RUNNER_TEMP/results"

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Keeps a record of Discord's desktop versions, and of which plugins each would break.
 #
-#   check.sh look <record>             notes new versions, and names those to test
-#   check.sh test <record> <platform> <version> <mod>
-#   check.sh publish <record>          puts what people reported in the lists
+#   scripts/check.sh look <record>             notes new versions, and names those to test
+#   scripts/check.sh test <record> <platform> <version> <mod>
+#   scripts/check.sh publish <record>          puts what people reported in the lists
 #
 # The record is this repository. Discord itself is never kept. `WAVEYCORD_COMMIT` is the
 # commit of WaveyCord that is tested.
@@ -19,11 +19,20 @@ supported() {
   [[ " ${SUPPORTED[*]} " == *" $1 "* ]]
 }
 
+# Every tested version has a folder, like `linux-x64/2.0.102247`, with
+#   README.md             what the test found
+#   broken-plugins.json   what WaveyCord reads
+#   download.json         where Discord has it
+versions() {
+  local folder
+  for folder in "$1"/[0-9]*/; do
+    [[ -d $folder ]] && basename "$folder"
+  done | sort -V
+}
+
 # Prints the versions that are to keep working: the first one, and the last few.
 kept() {
-  local versions
-  versions=$(basename -s .json -a "$1"/[0-9]*.json | sort -V)
-  { head -n 1 <<<"$versions"; tail -n 3 <<<"$versions"; } | sort -Vu
+  { versions "$1" | head -n 1; versions "$1" | tail -n 3; } | sort -Vu
 }
 
 # Writes the newest version of a platform to its `latest.json`.
@@ -43,47 +52,94 @@ fetch() {
   mv "$record/$platform/latest.json.new" "$record/$platform/latest.json"
 }
 
-# Prints a table of every platform's newest version for the front page.
+# How a version did, in a cell of a table.
+result() {
+  local record=$1 platform=$2 version=$3 list broken plugins
+  list=$record/$platform/$version/broken-plugins.json
+  if [[ ! -f $list ]]; then
+    # Tested before there were lists.
+    case $(sed -n '3p' "$record/$platform/$version/README.md" 2>/dev/null) in
+      Works) echo "✅ Works" ;;
+      Broken) echo "❌ Broken" ;;
+      *) echo "Not tested yet" ;;
+    esac
+    return
+  fi
+  broken=$(jq '.broken | length' "$list") plugins=$(jq .plugins "$list")
+  if ((broken == 0)); then
+    echo "✅ Works"
+  elif ((broken >= plugins)); then
+    echo "❌ Broken"
+  else
+    echo "⚠️ $broken of $plugins plugins broken"
+  fi
+}
+
+named() {
+  case $1 in
+    linux-x64) echo "Linux" ;;
+    osx-x64) echo "macOS (Intel)" ;;
+    osx-arm64) echo "macOS (Apple silicon)" ;;
+    win-x64) echo "Windows" ;;
+    win-arm64) echo "Windows (ARM)" ;;
+    *) echo "$1" ;;
+  esac
+}
+
+# Prints the front page.
 summary() {
-  local record=$1 platform version report works
-  echo "# Discord's versions"
-  echo
-  echo "Discord's newest desktop versions ($CHANNEL), and whether"
-  echo "[WaveyCord](https://github.com/WaveyCord/WaveyCord) works on them. A workflow looks for"
-  echo "new ones every three hours, tests them without running Discord, and opens an issue"
-  echo "when something breaks. Nothing of Discord itself is kept here."
-  echo
-  echo "WaveyCord reads which plugins are broken on a version from"
-  echo "\`<platform>/<arch>/<version>/broken-plugins.json\`, like"
-  echo "\`linux/x64/2.0.102246/broken-plugins.json\`. A plugin that passes the test but does not"
-  echo "work goes in \`reported.json\`, as \`{\"2.0.102246\": {\"Translate\": \"why\"}}\`, or under"
-  echo "\`*\` for all versions. WaveyCord then keeps it off, and says so."
-  echo
-  echo "| Platform | Newest version | WaveyCord |"
-  echo "| --- | --- | --- |"
+  local record=$1 platform version
+  cat <<'TEXT'
+# Discord versions
+
+Does [WaveyCord](https://github.com/WaveyCord/WaveyCord) work on the newest Discord Canary?
+
+| Platform | Newest version | WaveyCord |
+| --- | --- | --- |
+TEXT
   for platform in "${PLATFORMS[@]}"; do
     [[ -f $record/$platform/latest.json ]] || continue
     version=$(jq -r .version "$record/$platform/latest.json")
-    report=$platform/$version.md
-    works="not supported on this platform yet"
     if supported "$platform"; then
-      works="not tested yet"
-      if [[ -f $record/$report ]]; then
-        works="[$(sed -n '3p' "$record/$report")]($report)"
-      fi
+      echo "| $(named "$platform") | [$version]($platform/$version) | $(result "$record" "$platform" "$version") |"
+    else
+      echo "| $(named "$platform") | $version | Not supported yet |"
     fi
-    echo "| $platform | $version | $works |"
   done
-  echo
-  echo "Older versions, tested again every day that WaveyCord changed:"
-  echo
   for platform in "${SUPPORTED[@]}"; do
+    echo
+    echo "## Older versions on $(named "$platform")"
+    echo
+    echo "| Version | WaveyCord |"
+    echo "| --- | --- |"
     while read -r version; do
-      report=$platform/$version.md
-      [[ -f $record/$report ]] || continue
-      echo "- $platform $version: [$(sed -n '3p' "$record/$report")]($report)"
-    done < <(kept "$record/$platform")
+      [[ $version == "$(jq -r .version "$record/$platform/latest.json")" ]] && continue
+      echo "| [$version]($platform/$version) | $(result "$record" "$platform" "$version") |"
+    done < <(versions "$record/$platform" | sort -rV)
   done
+  cat <<'TEXT'
+
+## Report a broken plugin
+
+The test only sees whether plugins fit a version, not whether they do their job. If one
+does not, add it to [reported.json](reported.json):
+
+```json
+{
+  "2.0.102247": { "Translate": "Translations never arrive" }
+}
+```
+
+Use `"*"` in place of the version for all of them. WaveyCord then keeps the plugin off, and
+tells people why.
+
+## How it works
+
+- Every three hours, a workflow looks for new versions and tests them, without starting
+  Discord. Discord itself is not kept here.
+- Click a version to see its test. `broken-plugins.json` next to it is what WaveyCord reads.
+- When something breaks, an issue is opened, and a Discord channel is told.
+TEXT
 }
 
 look() {
@@ -98,12 +154,13 @@ look() {
     version=$(jq -r .version "$record/$platform/latest.json")
     echo "$platform: $version"
     supported "$platform" || continue
-    cp "$record/$platform/latest.json" "$record/$platform/$version.json"
+    mkdir -p "$record/$platform/$version"
+    cp "$record/$platform/latest.json" "$record/$platform/$version/download.json"
     while read -r version; do
-      report=$record/$platform/$version.md
+      report=$record/$platform/$version/README.md
       # Once WaveyCord changed, a broken version is tested again, and with `RETEST` the
       # others are too.
-      if [[ ! -f $report || ! -f $(list_of "$record" "$platform" "$version") ]] ||
+      if [[ ! -f $report || ! -f $record/$platform/$version/broken-plugins.json ]] ||
         { { [[ ${RETEST:-} == true ]] || grep -q '^Broken' "$report"; } &&
           ! grep -qF "${WAVEYCORD_COMMIT:-none}" "$report"; }; then
         tests+=("$(jq -nc --arg platform "$platform" --arg version "$version" \
@@ -118,11 +175,6 @@ look() {
   printf 'To test: %s\n' "${tests[*]:-nothing}"
 }
 
-# Where the list of a version is that WaveyCord reads: `linux/x64/2.0.1/broken-plugins.json`.
-list_of() {
-  echo "$1/${2%-*}/${2#*-}/$3/broken-plugins.json"
-}
-
 # Puts what is reported not to work in every list, and takes out what no longer is. What
 # is under a version in `reported.json` is for that one, and under `*` for all.
 publish() {
@@ -132,7 +184,7 @@ publish() {
     echo "::error::reported.json is not of the form {version: {plugin: reason}}"
     return 1
   }
-  for list in "$record"/*/*/*/broken-plugins.json; do
+  for list in "$record"/*/*/broken-plugins.json; do
     [[ -f $list ]] || continue
     jq --slurpfile reported "$record/reported.json" '
       ($reported[0]["*"] // {}) + ($reported[0][.version] // {}) as $reported
@@ -144,8 +196,9 @@ publish() {
 }
 
 test_version() {
-  local record=$1 platform=$2 version=$3 mod=$4 latest work status=0 state
-  latest=$record/$platform/$version.json
+  local record=$1 platform=$2 version=$3 mod=$4 folder latest work status=0 state
+  folder=$record/$platform/$version
+  latest=$folder/download.json
   work=$(mktemp -d)
   # shellcheck disable=SC2064
   trap "rm -rf -- '${work:?}'" EXIT
@@ -168,11 +221,10 @@ test_version() {
       jq -s '{plugins: length, broken: map({plugin: ., reason: "WaveyCord does not start"})}' \
         >"$work/found.json"
   fi
-  mkdir -p "$(dirname "$(list_of "$record" "$platform" "$version")")"
   jq --arg platform "${platform%-*}" --arg arch "${platform#*-}" --arg version "$version" \
     --arg commit "${WAVEYCORD_COMMIT:-}" \
     '{platform: $platform, arch: $arch, version: $version, waveycord: $commit, plugins, broken}' \
-    "$work/found.json" >"$(list_of "$record" "$platform" "$version")"
+    "$work/found.json" >"$folder/broken-plugins.json"
   publish "$record"
   {
     echo "# Discord $version on $platform"
@@ -182,7 +234,7 @@ test_version() {
     echo "Tested with WaveyCord/WaveyCord@${WAVEYCORD_COMMIT:-unknown}, without running Discord."
     echo
     cat "$work/table"
-  } >"$record/$platform/$version.md"
+  } >"$folder/README.md"
   summary "$record" >"$record/README.md"
   echo "Discord $version on $platform: $state"
 }
@@ -190,7 +242,10 @@ test_version() {
 case ${1:-} in
   look) look "$2" ;;
   test) test_version "$2" "$3" "$4" "$5" ;;
-  publish) publish "$2" ;;
+  publish)
+    publish "$2"
+    summary "$2" >"$2/README.md"
+    ;;
   *)
     sed -n '2,8p' "$0"
     exit 2
