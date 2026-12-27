@@ -7,6 +7,10 @@ on:
     # Older versions, too.
     - cron: "53 4 * * *"
   workflow_dispatch:
+  # What people report is published at once.
+  push:
+    branches: [main]
+    paths: [reported.json]
 
 concurrency: check
 
@@ -61,6 +65,8 @@ jobs:
                 </dev/null
               cat "$known" >>"$GITHUB_STEP_SUMMARY"
               now=$(sed -n '3p' "$known")
+              printf '%s\t%s\t%s\t%s\n' "$platform" "$version" "$before" "$now" \
+                >>"$RUNNER_TEMP/results"
               title="Discord $version on $platform breaks WaveyCord"
               if [[ $now == Broken && $before != Broken ]]; then
                 sed '1,4d' "$known" | grep -v '| yes |' >"$RUNNER_TEMP/issue.md"
@@ -74,12 +80,26 @@ jobs:
               fi
             done
 
+      - name: Publish what is reported
+        if: always() && steps.look.outcome == 'success'
+        run: ./check.sh publish .
+
       - name: Keep the record
         if: always() && steps.look.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md ./*-*/
+          git add README.md ./*-*/ ./*/*/*/broken-plugins.json
           git diff --cached --quiet && exit 0
           git commit -qm "chore: note Discord's newest versions"
           git push
+
+      # After the lists are there to look at. Who is not told can still read them.
+      - name: Tell Discord
+        if: always() && steps.look.outcome == 'success'
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          touch "$RUNNER_TEMP/results"
+          ./notify.sh send . "$RUNNER_TEMP/results"

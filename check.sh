@@ -3,6 +3,7 @@
 #
 #   check.sh look <record>             notes new versions, and names those to test
 #   check.sh test <record> <platform> <version> <mod>
+#   check.sh publish <record>          puts what people reported in the lists
 #
 # The record is this repository. Discord itself is never kept. `WAVEYCORD_COMMIT` is the
 # commit of WaveyCord that is tested.
@@ -52,6 +53,12 @@ summary() {
   echo "new ones every three hours, tests them without running Discord, and opens an issue"
   echo "when something breaks. Nothing of Discord itself is kept here."
   echo
+  echo "WaveyCord reads which plugins are broken on a version from"
+  echo "\`<platform>/<arch>/<version>/broken-plugins.json\`, like"
+  echo "\`linux/x64/2.0.102246/broken-plugins.json\`. A plugin that passes the test but does not"
+  echo "work goes in \`reported.json\`, as \`{\"2.0.102246\": {\"Translate\": \"why\"}}\`, or under"
+  echo "\`*\` for all versions. WaveyCord then keeps it off, and says so."
+  echo
   echo "| Platform | Newest version | WaveyCord |"
   echo "| --- | --- | --- |"
   for platform in "${PLATFORMS[@]}"; do
@@ -96,7 +103,7 @@ look() {
       report=$record/$platform/$version.md
       # Once WaveyCord changed, a broken version is tested again, and with `RETEST` the
       # others are too.
-      if [[ ! -f $report ]] ||
+      if [[ ! -f $report || ! -f $(list_of "$record" "$platform" "$version") ]] ||
         { { [[ ${RETEST:-} == true ]] || grep -q '^Broken' "$report"; } &&
           ! grep -qF "${WAVEYCORD_COMMIT:-none}" "$report"; }; then
         tests+=("$(jq -nc --arg platform "$platform" --arg version "$version" \
@@ -111,6 +118,31 @@ look() {
   printf 'To test: %s\n' "${tests[*]:-nothing}"
 }
 
+# Where the list of a version is that WaveyCord reads: `linux/x64/2.0.1/broken-plugins.json`.
+list_of() {
+  echo "$1/${2%-*}/${2#*-}/$3/broken-plugins.json"
+}
+
+# Puts what is reported not to work in every list, and takes out what no longer is. What
+# is under a version in `reported.json` is for that one, and under `*` for all.
+publish() {
+  local record=$1 list
+  jq -e 'type == "object" and all(.[]; type == "object" and all(.[]; type == "string"))' \
+    "$record/reported.json" >/dev/null || {
+    echo "::error::reported.json is not of the form {version: {plugin: reason}}"
+    return 1
+  }
+  for list in "$record"/*/*/*/broken-plugins.json; do
+    [[ -f $list ]] || continue
+    jq --slurpfile reported "$record/reported.json" '
+      ($reported[0]["*"] // {}) + ($reported[0][.version] // {}) as $reported
+      | (.broken | map(select(.reported | not) | select(.plugin | in($reported) | not))) as $tested
+      | .broken = (($reported | to_entries | map({plugin: .key, reason: .value, reported: true}))
+          + $tested | sort_by(.plugin))' "$list" >"$list.new"
+    mv "$list.new" "$list"
+  done
+}
+
 test_version() {
   local record=$1 platform=$2 version=$3 mod=$4 latest work status=0 state
   latest=$record/$platform/$version.json
@@ -121,13 +153,27 @@ test_version() {
   echo "$(jq -r .sha256 "$latest")  $work/distro" | sha256sum --check --quiet
   brotli -dc "$work/distro" | tar -x -C "$work" files/bin/discord-phoenix
 
-  "$mod" check "$work/files/bin/discord-phoenix" "$version" >"$work/table" 2>"$work/errors" || status=$?
+  "$mod" check "$work/files/bin/discord-phoenix" "$version" --json \
+    >"$work/found.json" 2>"$work/errors" || status=$?
   state="Works"
-  if ((status)); then
-    state="Broken"
-    # Without a table, nothing could be tried at all.
-    [[ -s $work/table ]] || sed 's/^/    /' "$work/errors" >"$work/table"
+  ((status)) && state="Broken"
+  if [[ -s $work/found.json ]]; then
+    jq -r '"| Part of Discord | Works | Plugins that need it |", "| --- | --- | --- |",
+      (.parts[] | "| \(.name) | \(if .problem then "**no**, " + (.problem | gsub("[|]"; "/")) else "yes" end)"
+        + " | \(.plugins | join(", ")) |")' "$work/found.json" >"$work/table"
+  else
+    # Without anything found, nothing could be tried at all, so nothing works.
+    sed 's/^/    /' "$work/errors" >"$work/table"
+    "$mod" plugins | sed -n 's/^\([A-Za-z]*\) (works).*/\1/p' | jq -R . |
+      jq -s '{plugins: length, broken: map({plugin: ., reason: "WaveyCord does not start"})}' \
+        >"$work/found.json"
   fi
+  mkdir -p "$(dirname "$(list_of "$record" "$platform" "$version")")"
+  jq --arg platform "${platform%-*}" --arg arch "${platform#*-}" --arg version "$version" \
+    --arg commit "${WAVEYCORD_COMMIT:-}" \
+    '{platform: $platform, arch: $arch, version: $version, waveycord: $commit, plugins, broken}' \
+    "$work/found.json" >"$(list_of "$record" "$platform" "$version")"
+  publish "$record"
   {
     echo "# Discord $version on $platform"
     echo
@@ -144,8 +190,9 @@ test_version() {
 case ${1:-} in
   look) look "$2" ;;
   test) test_version "$2" "$3" "$4" "$5" ;;
+  publish) publish "$2" ;;
   *)
-    sed -n '2,7p' "$0"
+    sed -n '2,8p' "$0"
     exit 2
     ;;
 esac
