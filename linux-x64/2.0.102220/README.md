@@ -2,7 +2,7 @@
 
 Works
 
-Tested with WaveyCord/WaveyCord@2f6f34a8ae8967490adc5fbe792b94dd1f35fd67, without running Discord.
+Tested with WaveyCord/WaveyCord@5d77bfb8586c2e2171dec54ccf2810552ceada99, without running Discord.
 
 | Part of Discord | Works | Plugins that need it |
 | --- | --- | --- |
@@ -39,7 +39,11 @@ Tested with WaveyCord/WaveyCord@2f6f34a8ae8967490adc5fbe792b94dd1f35fd67, withou
 | Whole addresses of requests | yes | DevTools |
 | The layout of requests | yes | DevTools |
 | The columns of requests | yes | DevTools |
+| Requests that are noise | yes | DevTools |
 | The size of the tools for requests | yes | DevTools |
+| Requests as they are | yes | DevTools |
+| The details of requests as they are | yes | DevTools |
+| Copying text | yes | DevTools |
 | The page of elements | yes | DevTools |
 | Marking an element | yes | DevTools |
 | Picking an element | yes | DevTools |
