@@ -25,7 +25,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      # As it is by now, as a run that waited for another one is behind what that one kept.
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - uses: actions/checkout@v5
         with:
