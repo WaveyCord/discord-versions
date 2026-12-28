@@ -2,7 +2,7 @@
 
 Works
 
-Tested with WaveyCord/WaveyCord@5d77bfb8586c2e2171dec54ccf2810552ceada99, without running Discord.
+Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, without running Discord.
 
 | Part of Discord | Works | Plugins that need it |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
   "platform": "linux",
   "arch": "x64",
   "version": "2.0.102220",
-  "waveycord": "5d77bfb8586c2e2171dec54ccf2810552ceada99",
+  "waveycord": "a4c627affd2a211ebd8aabd0f378884c71846a92",
   "plugins": 14,
   "broken": []
 }
