@@ -4,16 +4,17 @@ Does [WaveyCord](https://github.com/WaveyCord/WaveyCord) work on the newest Disc
 
 | Platform | Newest version | WaveyCord |
 | --- | --- | --- |
-| Linux | [2.0.102247](linux-x64/2.0.102247) | ✅ Works |
-| macOS (Intel) | 2.0.102247 | Not supported yet |
-| macOS (Apple silicon) | 2.0.102247 | Not supported yet |
-| Windows | 2.0.102247 | Not supported yet |
-| Windows (ARM) | 2.0.102247 | Not supported yet |
+| Linux | [2.0.102250](linux-x64/2.0.102250) | ❌ Broken |
+| macOS (Intel) | 2.0.102250 | Not supported yet |
+| macOS (Apple silicon) | 2.0.102250 | Not supported yet |
+| Windows | 2.0.102250 | Not supported yet |
+| Windows (ARM) | 2.0.102250 | Not supported yet |
 
 ## Older versions on Linux
 
 | Version | WaveyCord |
 | --- | --- |
+| [2.0.102247](linux-x64/2.0.102247) | ✅ Works |
 | [2.0.102244](linux-x64/2.0.102244) | ✅ Works |
 | [2.0.102243](linux-x64/2.0.102243) | ✅ Works |
 | [2.0.102241](linux-x64/2.0.102241) | ✅ Works |

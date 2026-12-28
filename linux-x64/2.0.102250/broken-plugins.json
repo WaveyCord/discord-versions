@@ -1,0 +1,65 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "version": "2.0.102250",
+  "waveycord": "a4c627affd2a211ebd8aabd0f378884c71846a92",
+  "plugins": 14,
+  "broken": [
+    {
+      "plugin": "AlwaysTrust",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "AnonymiseFileNames",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "ClearURLs",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "CoreUtils",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "DevTools",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "ForceOwnerCrown",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "HideMedia",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "MessageLogger",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found; Earlier texts of messages: the builders of a column not found; Collapsed messages: the builders of a column not found"
+    },
+    {
+      "plugin": "MutedServersActivityBadge",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "NoMaskedUrlPaste",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "NoTypingAnimation",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "PlatformIndicators",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Icons after names: the builders of a column not found; Names of icons when hovering: what attaches a tooltip not found; Badges in profiles: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "ReadAllNotificationsButton",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Server list buttons: the builders of a column not found; Modals: the builders of a column not found"
+    },
+    {
+      "plugin": "Translate",
+      "reason": "Discord's elements: the builders of a column not found; Messages: the builders of a column not found; Images and embeds: the builders of a column not found; Modals: the builders of a column not found"
+    }
+  ]
+}
