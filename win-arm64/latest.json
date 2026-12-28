@@ -1,6 +1,6 @@
 {
-  "version": "2.0.102260",
-  "url": "https://canary.dl2.discordapp.net/distro/phoenix/canary/win/arm64/2.0.102260/full.distro",
-  "sha256": "1bd77c6c070bccaaa4dd59125f0a5c44ee2e6fcda2c0ef4ea0249877fb1f1a21",
-  "size": 235452418
+  "version": "2.0.102264",
+  "url": "https://canary.dl2.discordapp.net/distro/phoenix/canary/win/arm64/2.0.102264/full.distro",
+  "sha256": "7ac30f56b586fee1be95303180b3befdb2bb59c0c6c393e1ae3bd3e47763015b",
+  "size": 235950009
 }

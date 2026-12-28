@@ -1,35 +1,35 @@
 # Discord 2.0.102259 on linux-x64
 
-Broken
+Works
 
-Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, without running Discord.
+Tested with WaveyCord/WaveyCord@00c7a5a1b136ac300754ffcc6e96048394f45e98, without running Discord.
 
 | Part of Discord | Works | Plugins that need it |
 | --- | --- | --- |
-| Discord's elements | **no**, the builders of a column not found | every plugin |
+| Discord's elements | yes | every plugin |
 | The settings page | yes | every plugin |
-| Drop-down lists | **no**, nothing shows a dropdown | every plugin |
+| Drop-down lists | yes | every plugin |
 | Discord's icons | yes | every plugin |
 | Our own icons | yes | every plugin |
-| Messages | **no**, the builders of a column not found | every plugin |
-| Images and embeds | **no**, the builders of a column not found | every plugin |
+| Messages | yes | every plugin |
+| Images and embeds | yes | every plugin |
 | Hiding stickers | yes | HideMedia, MessageLogger |
 | Gray images | yes | MessageLogger |
-| Icons after names | **no**, the builders of a column not found | PlatformIndicators |
-| Names of icons when hovering | **no**, what attaches a tooltip not found | PlatformIndicators |
+| Icons after names | yes | PlatformIndicators |
+| Names of icons when hovering | yes | PlatformIndicators |
 | Icons as large as the zoom | yes | PlatformIndicators |
-| Badges in profiles | **no**, the builders of a column not found | PlatformIndicators |
-| Server list buttons | **no**, the builders of a column not found | ReadAllNotificationsButton |
+| Badges in profiles | yes | PlatformIndicators |
+| Server list buttons | yes | ReadAllNotificationsButton |
 | The current user | yes | MessageLogger, PlatformIndicators |
 | The client of an account | yes | MessageLogger, PlatformIndicators, ReadAllNotificationsButton |
 | Chat bar buttons | yes | Translate |
 | Context menus | yes | HideMedia, MessageLogger, Translate |
-| Modals | **no**, the builders of a column not found | every plugin |
+| Modals | yes | every plugin |
 | Escape in modals | yes | every plugin |
 | HTTP requests | yes | every plugin |
 | Theme colors | yes | MessageLogger |
-| Earlier texts of messages | **no**, the builders of a column not found | MessageLogger |
-| Gateway events | yes | MessageLogger, PlatformIndicators, ReadAllNotificationsButton |
+| Earlier texts of messages | yes | MessageLogger |
+| Gateway events | yes | MessageLogger, NoBlockedMessages, PlatformIndicators, ReadAllNotificationsButton |
 | Notices over the window | yes |  |
 | Link warnings | yes | AlwaysTrust |
 | The warning about experiments | yes | CoreUtils |
@@ -51,10 +51,13 @@ Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, withou
 | The page of requests first | yes | DevTools |
 | The tools' own window | yes | DevTools |
 | Crowns of owners | yes | ForceOwnerCrown |
-| Hiding emojis | **no**, 3 functions make an emoji's image | HideMedia |
+| Hiding emojis | yes | HideMedia |
 | Keeping deleted messages | yes | MessageLogger |
-| Collapsed messages | **no**, the builders of a column not found | MessageLogger |
+| Collapsed messages | yes | MessageLogger |
 | Badges of muted servers | yes | MutedServersActivityBadge |
+| Blocked message toggles | yes | NoBlockedMessages |
+| Blocked messages | yes | NoBlockedMessages |
+| Incoming blocked messages | yes | NoBlockedMessages |
 | Links pasted over text | yes | NoMaskedUrlPaste |
 | Typing dots | yes | NoTypingAnimation |
 | Phones in any color | yes | PlatformIndicators |
