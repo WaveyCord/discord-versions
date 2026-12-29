@@ -2,7 +2,7 @@
 
 Works
 
-Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, without running Discord.
+Tested with WaveyCord/WaveyCord@00c7a5a1b136ac300754ffcc6e96048394f45e98, without running Discord.
 
 | Part of Discord | Works | Plugins that need it |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, withou
 | HTTP requests | yes | every plugin |
 | Theme colors | yes | MessageLogger |
 | Earlier texts of messages | yes | MessageLogger |
-| Gateway events | yes | MessageLogger, PlatformIndicators, ReadAllNotificationsButton |
+| Gateway events | yes | MessageLogger, NoBlockedMessages, PlatformIndicators, ReadAllNotificationsButton |
 | Notices over the window | yes |  |
 | Link warnings | yes | AlwaysTrust |
 | The warning about experiments | yes | CoreUtils |
@@ -55,6 +55,9 @@ Tested with WaveyCord/WaveyCord@a4c627affd2a211ebd8aabd0f378884c71846a92, withou
 | Keeping deleted messages | yes | MessageLogger |
 | Collapsed messages | yes | MessageLogger |
 | Badges of muted servers | yes | MutedServersActivityBadge |
+| Blocked message toggles | yes | NoBlockedMessages |
+| Blocked messages | yes | NoBlockedMessages |
+| Incoming blocked messages | yes | NoBlockedMessages |
 | Links pasted over text | yes | NoMaskedUrlPaste |
 | Typing dots | yes | NoTypingAnimation |
 | Phones in any color | yes | PlatformIndicators |
