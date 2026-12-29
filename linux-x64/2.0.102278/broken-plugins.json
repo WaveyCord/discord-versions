@@ -1,0 +1,21 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "version": "2.0.102278",
+  "waveycord": "00c7a5a1b136ac300754ffcc6e96048394f45e98",
+  "plugins": 15,
+  "broken": [
+    {
+      "plugin": "MessageLogger",
+      "reason": "Collapsed messages: what tells the group of a message not found"
+    },
+    {
+      "plugin": "NoBlockedMessages",
+      "reason": "Blocked messages: where held chat items group collapsed messages not found"
+    },
+    {
+      "plugin": "PlatformIndicators",
+      "reason": "Icons after names: what skips the name line of most messages not found; Phones in any color: the status in a list not found"
+    }
+  ]
+}
