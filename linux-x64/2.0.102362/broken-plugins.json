@@ -2,36 +2,7 @@
   "platform": "linux",
   "arch": "x64",
   "version": "2.0.102362",
-  "waveycord": "00c7a5a1b136ac300754ffcc6e96048394f45e98",
-  "plugins": 15,
-  "broken": [
-    {
-      "plugin": "CoreUtils",
-      "reason": "The warning about experiments: would crash: 0x1182d4fb takes 11 arguments off the stack, not 9"
-    },
-    {
-      "plugin": "DevTools",
-      "reason": "The size of the tools for requests: how large the search is not found"
-    },
-    {
-      "plugin": "MessageLogger",
-      "reason": "Collapsed messages: what tells the group of a message not found"
-    },
-    {
-      "plugin": "NoBlockedMessages",
-      "reason": "Blocked messages: where held chat items group collapsed messages not found; Incoming blocked messages: what checks whether a user is blocked not found"
-    },
-    {
-      "plugin": "NoTypingAnimation",
-      "reason": "Typing dots: how far an animation is not found"
-    },
-    {
-      "plugin": "PlatformIndicators",
-      "reason": "Icons after names: what skips the name line of most messages not found; Phones in any color: the status in a list not found"
-    },
-    {
-      "plugin": "ReadAllNotificationsButton",
-      "reason": "Server list buttons: what draws the server list not found"
-    }
-  ]
+  "waveycord": "56534f132ac59788192cef51b618c811bf881578",
+  "plugins": 25,
+  "broken": []
 }

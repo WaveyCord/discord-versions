@@ -1,0 +1,8 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "version": "2.0.102367",
+  "waveycord": "56534f132ac59788192cef51b618c811bf881578",
+  "plugins": 25,
+  "broken": []
+}

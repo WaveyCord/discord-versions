@@ -4,17 +4,18 @@ Does [WaveyCord](https://github.com/WaveyCord/WaveyCord) work on the newest Disc
 
 | Platform | Newest version | WaveyCord |
 | --- | --- | --- |
-| Linux | [2.0.102365](linux-x64/2.0.102365) | ⚠️ 7 of 15 plugins broken |
-| macOS (Intel) | 2.0.102365 | Not supported yet |
-| macOS (Apple silicon) | 2.0.102365 | Not supported yet |
-| Windows | 2.0.102364 | Not supported yet |
-| Windows (ARM) | 2.0.102365 | Not supported yet |
+| Linux | [2.0.102367](linux-x64/2.0.102367) | ✅ Works |
+| macOS (Intel) | 2.0.102367 | Not supported yet |
+| macOS (Apple silicon) | 2.0.102367 | Not supported yet |
+| Windows | 2.0.102367 | Not supported yet |
+| Windows (ARM) | 2.0.102367 | Not supported yet |
 
 ## Older versions on Linux
 
 | Version | WaveyCord |
 | --- | --- |
-| [2.0.102362](linux-x64/2.0.102362) | ⚠️ 7 of 15 plugins broken |
+| [2.0.102365](linux-x64/2.0.102365) | ✅ Works |
+| [2.0.102362](linux-x64/2.0.102362) | ✅ Works |
 | [2.0.102350](linux-x64/2.0.102350) | ⚠️ 7 of 15 plugins broken |
 | [2.0.102348](linux-x64/2.0.102348) | ⚠️ 7 of 15 plugins broken |
 | [2.0.102345](linux-x64/2.0.102345) | ⚠️ 7 of 15 plugins broken |
